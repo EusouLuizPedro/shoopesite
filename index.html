@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja DORFic</title>
+    <style>
+        /* Estética DORFic baseada nas referências */
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('https://img.magnific.com/fotos-gratis/projeto-de-layout-de-fundo-laranja-suave-abstrato-modelo-da-web-relatorio-de-negocios-com-cor-gradiente-de-circulo-suave_1258-54655.jpg?semt=ais_test_b&w=740&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        #toggleModeBtn {
+            background-color: black;
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 4px solid black;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px rgba(0,0,0,1);
+        }
+
+        #toggleModeBtn:active {
+            box-shadow: 0px 0px 0px rgba(0,0,0,1);
+            transform: translate(4px, 4px);
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            gap: 20px;
+        }
+
+        /* Sidebar de Setores */
+        .sidebar {
+            width: 200px;
+            background-color: white;
+            border: 6px solid black;
+            padding: 10px;
+            height: fit-content;
+            box-shadow: 6px 6px 0px rgba(0,0,0,1);
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            text-align: center;
+            font-size: 24px;
+            color: black;
+            border-bottom: 4px solid black;
+            padding-bottom: 10px;
+        }
+
+        .sector-btn {
+            display: block;
+            width: 100%;
+            background-color: white;
+            border: 4px solid #ff7b00;
+            color: #ff7b00;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .sector-btn:hover, .sector-btn.active {
+            background-color: #ff7b00;
+            color: white;
+            border-color: black;
+        }
+
+        /* Área Principal */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Painel do Operador */
+        .admin-panel {
+            background-color: white;
+            border: 6px solid black;
+            padding: 20px;
+            display: none; /* Escondido por padrão */
+            box-shadow: 6px 6px 0px rgba(0,0,0,1);
+        }
+
+        .admin-panel h3 {
+            margin-top: 0;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-group input {
+            padding: 10px;
+            border: 4px solid black;
+            font-size: 16px;
+            flex-grow: 1;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background-color: #ff7b00;
+            color: white;
+            border: 4px solid black;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px rgba(0,0,0,1);
+        }
+        
+        .btn-add:active {
+            box-shadow: 0px 0px 0px rgba(0,0,0,1);
+            transform: translate(3px, 3px);
+        }
+
+        /* Grid de Produtos */
+        .product-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: white;
+            border: 6px solid black;
+            width: 300px;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+            display: block;
+            box-shadow: 6px 6px 0px rgba(0,0,0,1);
+        }
+
+        .product-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px rgba(0,0,0,1);
+        }
+
+        .product-card img {
+            max-width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border: 4px solid black;
+        }
+
+        .product-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+            text-transform: uppercase;
+        }
+
+        .product-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a9c1a; /* Verde da imagem */
+            margin: 0;
+        }
+        
+        .product-sector {
+            font-size: 16px;
+            color: black;
+            margin-top: 10px;
+            font-weight: bold;
+            background-color: #ff7b00;
+            color: white;
+            display: inline-block;
+            padding: 2px 8px;
+            border: 2px solid black;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            background: red;
+            color: white;
+            border: 4px solid black;
+            font-weight: bold;
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            box-shadow: 2px 2px 0px rgba(0,0,0,1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <button id="toggleModeBtn" onclick="requestAccess()">Acesso</button>
+    </div>
+
+    <div class="container">
+        <!-- Setores -->
+        <div class="sidebar">
+            <h2>setores</h2>
+            <div id="sectorList">
+                <!-- Botões de setor serão gerados aqui -->
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="main-content">
+            
+            <!-- Painel do Operador -->
+            <div class="admin-panel" id="adminPanel">
+                <h3>Adicionar Novo Produto</h3>
+                <div class="form-group">
+                    <input type="text" id="prodName" placeholder="Nome do Produto" required>
+                    <input type="text" id="prodPrice" placeholder="Preço (ex: 2400R$)" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="prodImg" placeholder="Link da Imagem" required>
+                    <input type="text" id="prodLink" placeholder="Link de Redirecionamento" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="prodSector" placeholder="Setor (ex: #cozinha)" required>
+                    <button class="btn-add" onclick="addProduct()">Adicionar</button>
+                </div>
+            </div>
+
+            <!-- Produtos -->
+            <div class="product-grid" id="productGrid">
+                <!-- Produtos serão gerados aqui -->
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Estado inicial
+        let isOperator = false;
+        let products = JSON.parse(localStorage.getItem('dorficProducts')) || [];
+        let currentFilter = 'todos';
+
+        // Elementos da DOM
+        const toggleBtn = document.getElementById('toggleModeBtn');
+        const adminPanel = document.getElementById('adminPanel');
+        const sectorList = document.getElementById('sectorList');
+        const productGrid = document.getElementById('productGrid');
+
+        // Solicitar acesso de operador
+        function requestAccess() {
+            if (!isOperator) {
+                const senha = prompt("Acesso Restrito: Digite a senha do operador");
+                if (senha === "brenda92") { // A senha é 'dorfic'
+                    toggleMode();
+                } else if (senha !== null) {
+                    alert("Senha incorreta!");
+                }
+            } else {
+                toggleMode();
+            }
+        }
+
+        // Alternar entre Operador e Visitante
+        function toggleMode() {
+            isOperator = !isOperator;
+            toggleBtn.innerText = isOperator ? "Sair" : "Acesso";
+            toggleBtn.style.backgroundColor = isOperator ? "red" : "black";
+            adminPanel.style.display = isOperator ? "block" : "none";
+            renderProducts();
+        }
+
+        // Extrair setores únicos dos produtos
+        function getSectors() {
+            const sectors = new Set();
+            products.forEach(p => sectors.add(p.sector));
+            return Array.from(sectors);
+        }
+
+        // Renderizar a lista de setores na sidebar
+        function renderSectors() {
+            sectorList.innerHTML = `<button class="sector-btn ${currentFilter === 'todos' ? 'active' : ''}" onclick="filterSector('todos')">todos</button>`;
+            const sectors = getSectors();
+            
+            sectors.forEach(sector => {
+                const cleanName = sector.replace('#', '');
+                const isActive = currentFilter === sector ? 'active' : '';
+                sectorList.innerHTML += `<button class="sector-btn ${isActive}" onclick="filterSector('${sector}')">${cleanName}</button>`;
+            });
+        }
+
+        // Filtrar produtos
+        function filterSector(sector) {
+            currentFilter = sector;
+            renderSectors();
+            renderProducts();
+        }
+
+        // Adicionar novo produto
+        function addProduct() {
+            const name = document.getElementById('prodName').value;
+            const price = document.getElementById('prodPrice').value;
+            const img = document.getElementById('prodImg').value;
+            const link = document.getElementById('prodLink').value;
+            let sector = document.getElementById('prodSector').value;
+
+            if (!name || !price || !img || !link || !sector) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            // Garante que o setor comece com #
+            if (!sector.startsWith('#')) {
+                sector = '#' + sector;
+            }
+
+            const newProduct = {
+                id: Date.now(),
+                name,
+                price,
+                img,
+                link,
+                sector
+            };
+
+            products.push(newProduct);
+            saveData();
+            
+            // Limpa os campos
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodPrice').value = '';
+            document.getElementById('prodImg').value = '';
+            document.getElementById('prodLink').value = '';
+            document.getElementById('prodSector').value = '';
+        }
+
+        // Deletar produto
+        function deleteProduct(id, event) {
+            event.preventDefault(); // Impede que o clique redirecione para a página do produto
+            products = products.filter(p => p.id !== id);
+            saveData();
+        }
+
+        // Salvar no localStorage e atualizar a tela
+        function saveData() {
+            localStorage.setItem('dorficProducts', JSON.stringify(products));
+            renderSectors();
+            renderProducts();
+        }
+
+        // Renderizar os produtos no grid principal
+        function renderProducts() {
+            productGrid.innerHTML = '';
+            
+            const filteredProducts = currentFilter === 'todos' 
+                ? products 
+                : products.filter(p => p.sector === currentFilter);
+
+            filteredProducts.forEach(product => {
+                const deleteBtnHtml = isOperator 
+                    ? `<button class="delete-btn" style="display:block" onclick="deleteProduct(${product.id}, event)">X</button>` 
+                    : '';
+
+                // O card inteiro é um link de redirecionamento (<a> tag)
+                const card = `
+                    <a href="${product.link}" target="_blank" class="product-card">
+                        ${deleteBtnHtml}
+                        <img src="${product.img}" alt="${product.name}">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">${product.price}</div>
+                        <div class="product-sector">${product.sector}</div>
+                    </a>
+                `;
+                productGrid.innerHTML += card;
+            });
+        }
+
+        // Inicialização
+        renderSectors();
+        renderProducts();
+
+    </script>
+</body>
+</html>
