@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DORFic — Administração</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:linear-gradient(110deg,#ff5b00,#ff9a42);margin:0;padding:22px;color:#111}
+.wrap{max-width:1050px;margin:auto}
+header,.panel{background:#fff;border:6px solid #000;box-shadow:6px 6px #000;padding:20px;margin-bottom:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2{margin:0 0 14px}
+input,button{font: bold 16px Arial;padding:12px;border:4px solid #000}
+input{width:100%;min-width:0}
+button{background:#ff7b00;color:white;cursor:pointer;box-shadow:3px 3px #000}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px #000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.item{border:4px solid #000;padding:12px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.item small{display:block;color:#444;margin-top:5px}
+.danger{background:#e00000}
+.muted{color:#555;font-size:14px;line-height:1.5}
+#status{font-weight:bold;margin-top:12px;white-space:pre-wrap}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>DORFic — Painel</h1><div class="muted">Gerencie os produtos da loja pública.</div></div><a href="./" style="color:#111;font-weight:bold">Ver loja pública ↗</a></header>
+<section class="panel">
+<h2>Conectar ao GitHub</h2>
+<p class="muted">Cole um Fine-grained Personal Access Token do GitHub com acesso somente ao repositório desta loja e permissão Contents: Read and write. O token fica apenas na memória desta aba e não é gravado no site.</p>
+<label for="token">Token do GitHub</label>
+<input id="token" type="password" autocomplete="off" placeholder="github_pat_..." />
+<div class="actions" style="margin-top:12px"><button id="connect">Conectar e carregar produtos</button><button id="disconnect" class="danger">Desconectar</button></div>
+<div id="status" role="status"></div>
+</section>
+<section class="panel">
+<h2>Adicionar produto</h2>
+<div class="grid">
+<input id="name" placeholder="Nome do produto">
+<input id="price" placeholder="Preço (ex: R$ 2.400)">
+<input id="img" placeholder="Link da imagem (https://...)">
+<input id="link" placeholder="Link de redirecionamento (https://...)">
+</div>
+<div class="actions">
+<input id="sector" placeholder="Setor (ex: #cozinha)">
+<button id="add">Adicionar produto</button>
+</div>
+</section>
+<section class="panel">
+<h2>Produtos cadastrados</h2>
+<div id="products">Conecte ao GitHub para carregar os produtos.</div>
+</section>
+</div>
+<script>
+const OWNER = 'eusoulizpedro';
+const REPO = 'shoepesite';
+const BRANCH = 'main';
+const FILE = 'products.json';
+let token = '';
+let products = [];
+let fileSha = '';
+
+const $ = id => document.getElementById(id);
+function status(message, error=false) {
+  $('status').textContent = message;
+  $('status').style.color = error ? '#b00000' : '#147a20';
+}
+function headers() {
+  return {
+    'Accept':'application/vnd.github+json',
+    'Authorization':'Bearer ' + token,
+    'X-GitHub-Api-Version':'2022-11-28'
+  };
+}
+async function getFile() {
+  const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}?ref=${BRANCH}`;
+  const r = await fetch(url, {headers:headers(), cache:'no-store'});
+  if (!r.ok) throw new Error('Falha ao ler products.json: ' + r.status + ' — confira o token, repositório e branch.');
+  const data = await r.json();
+  fileSha = data.sha;
+  const binary = atob(data.content.replace(/\n/g,''));
+  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+  products = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(products)) products = [];
+}
+async function saveFile() {
+  const body = {
+    message: 'Atualiza produtos da DORFic pelo painel',
+    content: btoa(unescape(encodeURIComponent(JSON.stringify(products, null, 2)))),
+    branch: BRANCH
+  };
+  if (fileSha) body.sha = fileSha;
+  const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
+  const r = await fetch(url, {method:'PUT', headers:{...headers(),'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.message || ('Erro ao salvar: ' + r.status));
+  fileSha = data.content.sha;
+  render();
+  status('Salvo no GitHub! A loja pública receberá a atualização em instantes.');
+}
+function render() {
+  const root = $('products');
+  root.replaceChildren();
+  if (!products.length) { root.textContent = 'Nenhum produto cadastrado.'; return; }
+  products.forEach(p => {
+    const row = document.createElement('div'); row.className = 'item';
+    const info = document.createElement('div');
+    const title = document.createElement('strong'); title.textContent = p.name + ' — ' + p.price;
+    const small = document.createElement('small'); small.textContent = (p.sector || '') + ' · ' + (p.link || '');
+    info.append(title, small);
+    const del = document.createElement('button'); del.className = 'danger'; del.textContent = 'Excluir';
+    del.onclick = async () => {
+      if (!confirm('Excluir "' + p.name + '"?')) return;
+      products = products.filter(x => x.id !== p.id);
+      try { status('Salvando...'); await saveFile(); }
+      catch(e) { status(e.message, true); }
+    };
+    row.append(info, del); root.append(row);
+  });
+}
+$('connect').onclick = async () => {
+  token = $('token').value.trim();
+  if (!token) { status('Cole seu token do GitHub primeiro.', true); return; }
+  try { status('Conectando...'); await getFile(); render(); status('Conectado! Produtos carregados.'); }
+  catch(e) { token=''; status(e.message, true); }
+};
+$('disconnect').onclick = () => {
+  token=''; products=[]; fileSha=''; $('token').value='';
+  $('products').textContent='Desconectado.';
+  status('Token descartado desta aba.');
+};
+$('add').onclick = async () => {
+  if (!token) { status('Conecte ao GitHub antes de adicionar produtos.', true); return; }
+  const name=$('name').value.trim(), price=$('price').value.trim(),
+        img=$('img').value.trim(), link=$('link').value.trim();
+  let sector=$('sector').value.trim();
+  if (!name || !price || !img || !link || !sector) { status('Preencha todos os campos.', true); return; }
+  if (!sector.startsWith('#')) sector='#'+sector;
+  for (const value of [img,link]) {
+    try { if (!['http:','https:'].includes(new URL(value).protocol)) throw 0; }
+    catch { status('Os links da imagem e do produto precisam começar com https:// ou http://.', true); return; }
+  }
+  products.push({id:Date.now(),name,price,img,link,sector});
+  try {
+    status('Salvando no GitHub...');
+    await saveFile();
+    ['name','price','img','link','sector'].forEach(id => $(id).value='');
+  } catch(e) { status(e.message, true); }
+};
+</script>
+</body>
+</html>
